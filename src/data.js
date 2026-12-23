@@ -448,7 +448,6 @@ export const gallery = {
     { name: 'gallery/ai-conclave-personal', label: 'At AI Conclave' },
     { name: 'gallery/ai-conclave-participant-card', label: 'AI Conclave participant card' },
     { name: 'gallery/aws-community-day-personal', label: 'At AWS Student Community Day' },
-    { name: 'gallery/personal-photo', label: 'Personal photo' },
     { name: 'gallery/devfest-buildathon-team', label: 'DevFest Nepal 2026 buildathon team' },
     { name: 'gallery/devfest-buildathon-teams', label: 'Teams at DevFest Nepal 2026' },
     { name: 'gallery/devfest-buildathon-wristbands-1', label: 'Buildathon team wristbands' },

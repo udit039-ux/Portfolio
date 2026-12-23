@@ -34,12 +34,13 @@ export function Reveal({ children, delay = 0, className = '' }) {
 
 export function Section({ id, eyebrow, title, intro, children, className = '' }) {
   return (
-    <section id={id} className={`relative scroll-mt-16 py-20 sm:py-28 ${className}`}>
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <section id={id} className={`relative z-10 scroll-mt-16 py-20 sm:py-28 ${className}`}>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-16">
         <Reveal>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h2>
-          {intro && <p className="mt-4 max-w-2xl text-slate-400">{intro}</p>}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-muted">{eyebrow.replace(/^\d+\s*\/\s*/, '')}</p>
+          <h2 className="mt-3 text-balance text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">{title}</h2>
+          <span className="mt-4 block h-0.5 w-14 bg-accent" />
+          {intro && <p className="mt-5 max-w-2xl text-pretty leading-relaxed text-muted">{intro}</p>}
         </Reveal>
         <div className="mt-10">{children}</div>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Check, Copy, Mail, Send } from 'lucide-react'
-import { GithubIcon, LinkedinIcon, Reveal, Section } from './ui'
+import { Check, Copy, Mail, MapPin, Send } from 'lucide-react'
+import { GithubIcon, LinkedinIcon, Reveal } from './ui'
 import { contact, site } from '../data'
 
 // Set VITE_CONTACT_ENDPOINT to your deployed Cloudflare Worker URL (see worker/ and README).
@@ -23,7 +23,8 @@ export default function Contact() {
 
   const onSubmit = async (e) => {
     e.preventDefault()
-    const data = Object.fromEntries(new FormData(e.currentTarget))
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
 
     if (!ENDPOINT) {
       const body = `${data.message}\n\n— ${data.name} (${data.email})`
@@ -40,95 +41,104 @@ export default function Contact() {
       })
       if (!res.ok) throw new Error(String(res.status))
       setStatus('sent')
-      e.currentTarget.reset()
+      form.reset()
     } catch {
       setStatus('error')
     }
   }
 
   const field =
-    'w-full rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-accent focus:outline-none'
+    'w-full bg-[#cfcfcf] px-5 text-sm text-ink placeholder:text-[#555] focus:bg-accent focus:outline-none transition-colors'
+
+  const info = [
+    {
+      Icon: Mail,
+      text: site.email,
+      href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}`,
+    },
+    { Icon: GithubIcon, text: 'GitHub', href: site.github },
+    { Icon: LinkedinIcon, text: 'LinkedIn', href: site.linkedin },
+    { Icon: MapPin, text: site.location },
+  ]
 
   return (
-    <Section id="contact" eyebrow="07 / Contact" title={contact.heading}>
-      <div className="grid gap-10 lg:grid-cols-2">
+    <section id="contact" className="relative z-10 scroll-mt-16 py-20 sm:py-28">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 sm:px-8 md:grid-cols-[1fr_1.15fr] lg:px-16">
         <Reveal>
-          <p className="text-lg leading-relaxed text-slate-300">{contact.text}</p>
+          <h2 className="text-xl font-extrabold uppercase tracking-wide text-white sm:text-2xl">Contact with me</h2>
+          <span className="mt-3 block h-px w-full max-w-56 bg-white/40" />
+          <p className="mt-6 text-pretty text-sm leading-relaxed text-white/70">{contact.text}</p>
 
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {contact.availableFor.map((a) => (
-              <li key={a} className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
-                {a}
+          <ul className="mt-8 flex flex-col gap-6">
+            {info.map(({ Icon, text, href }) => (
+              <li key={text} className="flex items-center gap-5">
+                <Icon className="h-5 w-5 shrink-0 text-muted" />
+                {href ? (
+                  <a
+                    href={href}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel="noreferrer"
+                    className="text-xs font-bold text-white hover:underline sm:text-sm"
+                  >
+                    {text}
+                  </a>
+                ) : (
+                  <span className="text-xs font-bold text-white sm:text-sm">{text}</span>
+                )}
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${site.email}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-ink hover:opacity-90"
-            >
-              <Mail className="h-4 w-4" /> {site.email}
-            </a>
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/5"
-            >
-              {copied ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}
-              {copied ? 'Copied' : 'Copy email'}
-            </button>
-          </div>
-
-          <div className="mt-6 flex gap-5 text-sm text-slate-400">
-            <a href={site.github} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white">
-              <GithubIcon className="h-4 w-4" /> GitHub
-            </a>
-            <a href={site.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white">
-              <LinkedinIcon className="h-4 w-4" /> LinkedIn
-            </a>
-          </div>
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? 'Copied' : 'Copy email'}
+          </button>
         </Reveal>
 
         <Reveal delay={0.1}>
-          <form onSubmit={onSubmit} className="card space-y-4 p-6">
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
             {/* honeypot: real visitors never see or fill this */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block text-xs text-slate-400">Name</span>
-                <input name="name" required maxLength={100} className={field} placeholder="Your name" autoComplete="name" />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-xs text-slate-400">Email</span>
-                <input name="email" type="email" required maxLength={200} className={field} placeholder="you@company.com" autoComplete="email" />
-              </label>
-            </div>
             <label className="block">
-              <span className="mb-1.5 block text-xs text-slate-400">What do you need help with?</span>
-              <textarea name="message" required rows={5} maxLength={4000} className={field} placeholder="A short description of the task, timeline and budget if you have one." />
+              <span className="sr-only">Email</span>
+              <input name="email" type="email" required maxLength={200} className={`${field} h-10 rounded-full`} placeholder="Email" autoComplete="email" />
+            </label>
+            <label className="block">
+              <span className="sr-only">Name</span>
+              <input name="name" required maxLength={100} className={`${field} h-10 rounded-full`} placeholder="Name" autoComplete="name" />
+            </label>
+            <label className="block">
+              <span className="sr-only">Message</span>
+              <textarea
+                name="message"
+                required
+                rows={6}
+                maxLength={4000}
+                className={`${field} resize-none rounded-2xl py-4`}
+                placeholder="Message: what you need, timeline and budget if you have one"
+              />
             </label>
 
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-ink hover:opacity-90 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-ink transition-opacity hover:opacity-85 disabled:opacity-60"
             >
-              <Send className="h-4 w-4" /> {status === 'sending' ? 'Sending…' : 'Send message'}
+              <Send className="h-3.5 w-3.5" /> {status === 'sending' ? 'Sending…' : 'Send'}
             </button>
 
             <p role="status" aria-live="polite" className="min-h-5 text-sm">
-              {status === 'sent' && <span className="text-accent">Thanks! Your message was sent. I&apos;ll reply by email.</span>}
-              {status === 'error' && (
-                <span className="text-red-400">
-                  Couldn&apos;t send that. Please email me directly at {site.email}.
-                </span>
-              )}
+              {status === 'sent' && <span className="text-mint">Thanks! Your message was sent. I&apos;ll reply by email.</span>}
+              {status === 'error' && <span className="text-rose">Couldn&apos;t send that. Please email me directly at {site.email}.</span>}
             </p>
           </form>
         </Reveal>
       </div>
-    </Section>
+    </section>
   )
 }

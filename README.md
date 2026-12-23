@@ -13,15 +13,21 @@ npm run build       # outputs dist/
 ## Local setup
 
 Install Node.js (Vite 8 requires Node.js 20.19+ or 22.12+), then open this folder
-in VS Code and run the commands above in its integrated terminal. In PowerShell,
-use `npm.cmd` if your execution policy blocks `npm.ps1`:
+in VS Code. Workspace settings add Node.js to new integrated terminals. In
+PowerShell, use `npm.cmd` if your execution policy blocks `npm.ps1`:
 
 ```
 npm.cmd ci
 npm.cmd run dev
 ```
 
-If PowerShell says `npm.cmd` is not recognized, add the standard Node.js
+To start the server without typing the command, press **Ctrl+Shift+P**, choose
+**Tasks: Run Task**, then select **Portfolio: Start dev server**. Alternatively,
+open a new integrated terminal and run `npm.cmd run dev`. If Node was installed
+after VS Code opened, reload the VS Code window first so the terminal picks up
+the workspace PATH setting.
+
+If PowerShell still says `npm.cmd` is not recognized, add the Node.js
 installation folder to PATH for that terminal:
 
 ```
@@ -30,6 +36,10 @@ $env:Path = "C:\Program Files\nodejs;$env:Path"
 
 Keep the dev-server terminal open and visit the URL Vite prints (usually
 `http://localhost:5173/`). To stop it, press **Ctrl+C** in that terminal.
+
+The frontend uses responsive layouts for desktop, tablet, and mobile screens.
+Docker is not required: the frontend runs on Node.js, while Cloudflare Pages and
+Workers provide hosting for deployment. No local container setup is needed.
 
 The contact form works without local configuration by opening the visitor's
 email app. To test it against a deployed Worker, copy `.env.example` to
@@ -42,20 +52,6 @@ Copy-Item .env.example .env.local
 Never put API keys in `VITE_` variables: those are included in the browser
 build. Keep Worker secrets in Wrangler secrets or the ignored `worker/.dev.vars`
 file for local Worker development.
-
-## Python environment and dependencies
-
-This project does not use Python: the website uses Node.js/npm, and
-`worker/src/index.js` is a JavaScript Cloudflare Worker. No Python virtual
-environment or packages are needed to run, build, or deploy it. The root
-`requirements.txt` is intentionally empty apart from this note; frontend
-dependencies are declared in `package.json` and locked in `package-lock.json`.
-
-The Worker currently uses `worker/wrangler.toml` and JavaScript. Cloudflare's
-Pyodide constraints only apply if the Worker is intentionally rewritten in
-Python; in that case, add its Python dependencies and Worker-specific
-configuration under `worker/`, and keep packages that require native compiled
-extensions outside the Worker.
 
 ## Where to edit things
 
@@ -87,6 +83,9 @@ add a `verifyUrl` in `src/data.js` for any certificate that has an online verifi
 Certificate PDFs linked by the site live in `public/certificates/`; keep their filenames unchanged
 unless you also update the `pdf` path in `src/data.js`.
 
+The original frontend ZIP is kept locally in `archives/` and excluded from Git
+so the 70 MB archive is not added to the source repository.
+
 Also optional: `public/og-image.png` (1200×630) for link previews, then uncomment the tags in `index.html`.
 
 ## Deploy the site (Cloudflare Pages, free)
@@ -114,7 +113,6 @@ npx wrangler deploy                         # prints https://udit-portfolio-cont
 
 - Put that URL in `VITE_CONTACT_ENDPOINT` (Pages environment variable, and `.env.local` for local testing).
 - In `worker/wrangler.toml`, make sure `ALLOWED_ORIGINS` contains your real site URL(s).
-- The Worker is JavaScript; its dependencies/configuration do not use Python's `requirements.txt`.
 - With Resend's default sender `onboarding@resend.dev`, mail can only be delivered to the address you signed
   up to Resend with. That is fine here since it is your own inbox.
 - Until `VITE_CONTACT_ENDPOINT` is set, the form falls back to opening the visitor's email app.

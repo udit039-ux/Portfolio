@@ -1,72 +1,97 @@
-import { Brain, Code2, Film, PenTool, Palette, Table2, Terminal } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
 import { Reveal, Section } from './ui'
-import { about, services, site } from '../data'
+import { Portrait } from './Hero'
+import { about, services, site, skillGroups } from '../data'
+import { getImage } from '../lib/images'
 
-const icons = {
-  brain: Brain,
-  terminal: Terminal,
-  table: Table2,
-  code: Code2,
-  palette: Palette,
-  film: Film,
-  pen: PenTool,
-}
+const levelWidth = { regular: '92%', project: '68%', learning: '38%' }
+const levelLabel = { regular: 'Use regularly', project: 'Used in projects', learning: 'Learning' }
+
+const featured = ['Python', 'PyTorch', 'Deep Learning', 'OpenCV', 'JavaScript', 'React']
 
 export function About() {
+  const all = skillGroups.flatMap((g) => g.skills)
+  const bars = featured.map((name) => all.find((s) => s.name === name)).filter(Boolean)
+  const photo = getImage('gallery/aws-community-day-personal') || getImage('profile')
+
   return (
-    <Section id="about" eyebrow="01 / About" title="Learning by building">
-      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-        <Reveal className="space-y-5 text-base leading-relaxed text-slate-300 sm:text-lg">
-          {about.paragraphs.map((p) => (
-            <p key={p.slice(0, 24)}>{p}</p>
-          ))}
-          <p className="pt-1 text-sm text-slate-400">
-            <span className="font-mono text-accent">Languages:</span> {site.languages.join(' · ')}
+    <section id="about" className="relative z-10 scroll-mt-16 py-20 sm:py-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 md:grid-cols-[1.2fr_1fr] lg:px-16">
+        <Reveal>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-muted">About</p>
+          <h2 className="mt-3 text-balance text-2xl font-extrabold uppercase tracking-wide text-white sm:text-3xl">
+            I am an AI student &amp; developer
+          </h2>
+          <div className="mt-5 flex flex-col gap-4 text-sm leading-relaxed text-white/70 sm:text-base">
+            {about.paragraphs.slice(0, 2).map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
+          </div>
+
+          <ul className="mt-10 flex flex-col gap-5" aria-label="Core skills">
+            {bars.map((s, i) => (
+              <li key={s.name}>
+                <div className="flex items-baseline justify-between text-[10px] font-semibold uppercase tracking-[0.2em]">
+                  <span className="text-muted">{levelLabel[s.level]}</span>
+                  <span className="text-white">{s.name}</span>
+                </div>
+                <div className="mt-2 h-1 w-full rounded-full bg-white/15">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: levelWidth[s.level] }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1, delay: i * 0.08, ease: 'easeOut' }}
+                    className="h-full rounded-full bg-accent"
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-muted">
+            Bars show how I use a tool, not a made-up percentage. Languages: {site.languages.join(' · ')}
           </p>
         </Reveal>
 
-        <Reveal delay={0.1} className="space-y-4">
-          <div className="grid gap-3">
-            {about.beyondCode.map((item) => {
-              const Icon = icons[item.icon]
-              return (
-                <div key={item.title} className="card flex items-start gap-3 p-4">
-                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent2" />
-                  <div>
-                    <p className="font-medium text-white">{item.title}</p>
-                    <p className="text-sm text-slate-400">{item.text}</p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+        <Reveal delay={0.15} className="mx-auto w-64 sm:w-80 md:w-full">
+          <Portrait src={photo} position="object-[50%_30%]" />
         </Reveal>
       </div>
-    </Section>
+    </section>
   )
 }
 
+const tileColors = ['bg-sky', 'bg-pine', 'bg-rose', 'bg-peach', 'bg-mint', 'bg-lilac']
+const tileText = ['text-ink', 'text-white', 'text-white', 'text-ink', 'text-ink', 'text-ink']
+
 export function Services() {
+  const tiles = [...services.slice(0, 5), { title: "Let's talk", text: 'Have a task in mind? Send me a message.', href: '#contact' }]
+
   return (
     <Section
       id="services"
-      eyebrow="02 / What I can help with"
+      eyebrow="What I can help with"
       title="Hire me for"
-      intro="Part-time, remote, and tech-related. These are the kinds of tasks I can take on right now."
-      className="bg-white/[0.015]"
+      intro="Part-time, remote and tech-related. Hover a tile to see what each one covers."
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((s, i) => {
-          const Icon = icons[s.icon]
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+        {tiles.map((s, i) => {
+          const Tag = s.href ? 'a' : 'div'
           return (
-            <Reveal key={s.title} delay={i * 0.05}>
-              <div className="card card-hover h-full p-6">
-                <div className="grid h-10 w-10 place-items-center rounded-lg bg-accent/10 text-accent">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.text}</p>
-              </div>
+            <Reveal key={s.title} delay={i * 0.06}>
+              <Tag
+                href={s.href}
+                tabIndex={s.href ? undefined : 0}
+                className={`group relative flex aspect-[5/3] flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 ${tileColors[i]} ${tileText[i]}`}
+              >
+                <h3 className="text-xs font-extrabold uppercase tracking-[0.15em] transition-transform duration-300 group-hover:-translate-y-3 group-focus-visible:-translate-y-3 sm:text-sm">
+                  {s.title}
+                </h3>
+                <p className="mt-1 hidden max-h-0 text-pretty text-xs leading-relaxed opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:opacity-100 group-focus-visible:max-h-24 group-focus-visible:opacity-100 sm:block">
+                  {s.text}
+                </p>
+                {s.href && <ArrowRight className="mt-2 h-4 w-4" />}
+              </Tag>
             </Reveal>
           )
         })}
