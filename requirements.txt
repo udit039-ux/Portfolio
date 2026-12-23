@@ -1,0 +1,2 @@
+# This project has no Python dependencies.
+# Frontend dependencies are managed by package.json and package-lock.json.

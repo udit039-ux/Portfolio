@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://uditadhikari.com.np/sitemap.xml

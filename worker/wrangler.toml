@@ -1,0 +1,12 @@
+name = "udit-portfolio-contact"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Add your real site origin(s). Include the pages.dev URL while testing.
+ALLOWED_ORIGINS = "https://uditadhikari.com.np,https://www.uditadhikari.com.np,http://localhost:5173"
+TO_EMAIL = "uditadhikari333@gmail.com"
+# onboarding@resend.dev only works when TO_EMAIL is the email you signed up to Resend with.
+FROM_EMAIL = "Portfolio <onboarding@resend.dev>"
+
+# Secret (do NOT put it in this file):  npx wrangler secret put RESEND_API_KEY
