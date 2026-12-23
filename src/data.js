@@ -296,10 +296,7 @@ export const education = [
     degree: 'B.Tech in Artificial Intelligence',
     period: '2025 – 2029 (expected)',
     note: 'Currently in 3rd semester',
-    gpa: [
-      { label: 'Semester 1', value: '3.67' },
-      { label: 'Semester 2', value: '3.47' },
-    ],
+    gpa: [{ label: 'CGPA', value: '3.57' }],
     current: true,
   },
   {
@@ -314,7 +311,7 @@ export const education = [
   },
 ]
 
-export const gpaScaleNote = 'SGPA on a 4.0 scale' // ✏️ EDIT if your scale differs
+export const gpaScaleNote = 'CGPA on a 4.0 scale' // ✏️ EDIT if your scale differs
 
 export const experience = [
   {
