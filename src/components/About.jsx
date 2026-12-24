@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { Reveal, Section } from './ui'
@@ -65,6 +66,7 @@ const tileColors = ['bg-sky', 'bg-pine', 'bg-rose', 'bg-peach', 'bg-mint', 'bg-l
 const tileText = ['text-ink', 'text-white', 'text-white', 'text-ink', 'text-ink', 'text-ink']
 
 export function Services() {
+  const [activeTile, setActiveTile] = useState(null)
   const tiles = [...services.slice(0, 5), { title: "Let's talk", text: 'Have a task in mind? Send me a message.', href: '#contact' }]
 
   return (
@@ -72,22 +74,40 @@ export function Services() {
       id="services"
       eyebrow="What I can help with"
       title="Hire me for"
-      intro="Part-time, remote and tech-related. Hover a tile to see what each one covers."
+      intro="Part-time, remote and tech-related. Hover or tap a tile to see what each one covers."
     >
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
         {tiles.map((s, i) => {
           const Tag = s.href ? 'a' : 'div'
+          const active = activeTile === i
           return (
             <Reveal key={s.title} delay={i * 0.06}>
               <Tag
                 href={s.href}
                 tabIndex={s.href ? undefined : 0}
+                role={s.href ? undefined : 'button'}
+                aria-expanded={s.href ? undefined : active}
+                onClick={s.href ? undefined : () => setActiveTile(active ? null : i)}
+                onKeyDown={s.href ? undefined : (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setActiveTile(active ? null : i)
+                  }
+                }}
                 className={`group relative flex aspect-[5/3] flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 ${tileColors[i]} ${tileText[i]}`}
               >
-                <h3 className="text-xs font-extrabold uppercase tracking-[0.15em] transition-transform duration-300 group-hover:-translate-y-3 group-focus-visible:-translate-y-3 sm:text-sm">
+                <h3 className={`text-xs font-extrabold uppercase tracking-[0.15em] transition-transform duration-300 sm:text-sm ${
+                  active
+                    ? '-translate-y-3'
+                    : '[@media(hover:hover)]:group-hover:-translate-y-3 [@media(hover:hover)]:group-focus-visible:-translate-y-3'
+                }`}>
                   {s.title}
                 </h3>
-                <p className="mt-1 hidden max-h-0 text-pretty text-xs leading-relaxed opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:opacity-100 group-focus-visible:max-h-24 group-focus-visible:opacity-100 sm:block">
+                <p className={`mt-1 text-pretty text-xs leading-relaxed transition-all duration-300 ${
+                  active
+                    ? 'max-h-24 opacity-100'
+                    : 'max-h-0 opacity-0 [@media(hover:hover)]:group-hover:max-h-24 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:max-h-24 [@media(hover:hover)]:group-focus-visible:opacity-100'
+                }`}>
                   {s.text}
                 </p>
                 {s.href && <ArrowRight className="mt-2 h-4 w-4" />}

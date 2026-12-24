@@ -28,7 +28,9 @@ export default function Contact() {
 
     if (!ENDPOINT) {
       const body = `${data.message}\n\n— ${data.name} (${data.email})`
-      window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${data.name}`)}&body=${encodeURIComponent(body)}`
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}&su=${encodeURIComponent(`Portfolio enquiry from ${data.name}`)}&body=${encodeURIComponent(body)}`
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer')
+      setStatus('draft')
       return
     }
 
@@ -134,6 +136,7 @@ export default function Contact() {
 
             <p role="status" aria-live="polite" className="min-h-5 text-sm">
               {status === 'sent' && <span className="text-mint">Thanks! Your message was sent. I&apos;ll reply by email.</span>}
+              {status === 'draft' && <span className="text-mint">Gmail compose opened with your message ready to send.</span>}
               {status === 'error' && <span className="text-rose">Couldn&apos;t send that. Please email me directly at {site.email}.</span>}
             </p>
           </form>

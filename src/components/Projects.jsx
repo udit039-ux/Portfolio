@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { ArrowUpRight, Calendar, ExternalLink, Layers, X } from 'lucide-react'
 import { GithubIcon, ImageSlot, Reveal, Section, Tag } from './ui'
 import { moreRepos, projects } from '../data'
@@ -23,6 +24,9 @@ function Cover({ project }) {
 }
 
 function ProjectModal({ project, onClose }) {
+  const dragStartY = useRef(null)
+  const [dragY, setDragY] = useState(0)
+
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -36,7 +40,8 @@ function ProjectModal({ project, onClose }) {
 
   const showMedia = project.media.some((m) => hasImage(m.name)) || import.meta.env.DEV
 
-  return (
+  return createPortal(
+    (
     <motion.div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-6"
       initial={{ opacity: 0 }}
@@ -49,19 +54,47 @@ function ProjectModal({ project, onClose }) {
         aria-modal="true"
         aria-label={project.title}
         initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        animate={{ y: dragY, opacity: 1 }}
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-white/10 bg-panel sm:rounded-3xl"
+        className="relative h-[100dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl border border-white/10 bg-panel sm:h-[92vh] sm:max-h-[92vh] sm:rounded-3xl"
       >
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute right-4 top-4 z-10 rounded-full bg-black/50 p-2 text-white backdrop-blur hover:bg-black/70"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        <div className="sticky top-0 z-20 flex h-14 items-center justify-end bg-panel/95 px-3 backdrop-blur-md">
+          <motion.button
+            type="button"
+            onPointerDown={(event) => {
+              dragStartY.current = event.clientY
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }}
+            onPointerMove={(event) => {
+              if (dragStartY.current === null) return
+              setDragY(Math.max(0, event.clientY - dragStartY.current))
+            }}
+            onPointerUp={(event) => {
+              if (dragStartY.current === null) return
+              const distance = Math.max(0, event.clientY - dragStartY.current)
+              dragStartY.current = null
+              if (distance > 100) onClose()
+              else setDragY(0)
+            }}
+            onPointerCancel={() => {
+              dragStartY.current = null
+              setDragY(0)
+            }}
+            aria-label="Pull down to close"
+            className="absolute left-1/2 top-0 z-0 h-10 w-24 -translate-x-1/2 cursor-grab touch-none active:cursor-grabbing"
+          >
+            <span className="mx-auto mt-2 block h-1.5 w-12 rounded-full bg-white/30" />
+          </motion.button>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="relative z-30 rounded-full bg-black/70 p-2.5 text-white shadow-lg backdrop-blur hover:bg-black/90"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
         <Cover project={project} />
 
@@ -154,6 +187,8 @@ function ProjectModal({ project, onClose }) {
         </div>
       </motion.div>
     </motion.div>
+    ),
+    document.body,
   )
 }
 
