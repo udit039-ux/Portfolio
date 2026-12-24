@@ -11,6 +11,12 @@ export default function Contact() {
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [draftUrl, setDraftUrl] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+
+  const createDraftUrl = (data) => {
+    const body = `${data.message}\n\n— ${data.name} (${data.email})`
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}&su=${encodeURIComponent(`Portfolio enquiry from ${data.name}`)}&body=${encodeURIComponent(body)}`
+  }
 
   const copyEmail = async () => {
     try {
@@ -28,8 +34,7 @@ export default function Contact() {
     const data = Object.fromEntries(new FormData(form))
 
     if (!ENDPOINT) {
-      const body = `${data.message}\n\n— ${data.name} (${data.email})`
-      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}&su=${encodeURIComponent(`Portfolio enquiry from ${data.name}`)}&body=${encodeURIComponent(body)}`
+      const gmailUrl = createDraftUrl(data)
       setDraftUrl(gmailUrl)
       setStatus('draft')
       window.open(gmailUrl, '_blank', 'noopener,noreferrer')
@@ -43,10 +48,16 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-      if (!res.ok) throw new Error(String(res.status))
+      if (!res.ok) {
+        const result = await res.json().catch(() => null)
+        const reason = typeof result?.error === 'string' ? result.error : `Contact service returned HTTP ${res.status}.`
+        throw new Error(reason)
+      }
       setStatus('sent')
       form.reset()
-    } catch {
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not reach the contact service.')
+      setDraftUrl(createDraftUrl(data))
       setStatus('error')
     }
   }
@@ -147,7 +158,15 @@ export default function Contact() {
                   .
                 </span>
               )}
-              {status === 'error' && <span className="text-rose">Couldn&apos;t send that. Please email me directly at {site.email}.</span>}
+              {status === 'error' && (
+                <span className="text-rose">
+                  Couldn&apos;t send through the contact form: {errorMessage}{' '}
+                  <a href={draftUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    Open a prefilled Gmail draft instead
+                  </a>
+                  .
+                </span>
+              )}
             </p>
           </form>
         </Reveal>
