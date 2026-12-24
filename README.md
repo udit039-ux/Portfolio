@@ -1,7 +1,7 @@
 # Udit Adhikari: Portfolio
 
 Single-page dark "technical" portfolio. React + Vite + Tailwind CSS v4 + Framer Motion.
-Contact form is handled by one small JavaScript Cloudflare Worker (`worker/`).
+Contact form submissions are handled by Formspree.
 
 ```
 npm ci
@@ -40,18 +40,6 @@ Keep the dev-server terminal open and visit the URL Vite prints (usually
 The frontend uses responsive layouts for desktop, tablet, and mobile screens.
 Docker is not required: the frontend runs on Node.js, while Cloudflare Pages and
 Workers provide hosting for deployment. No local container setup is needed.
-
-The contact form works without local configuration by opening the visitor's
-email app. To test it against a deployed Worker, copy `.env.example` to
-`.env.local` and set `VITE_CONTACT_ENDPOINT` to the Worker URL. For PowerShell:
-
-```
-Copy-Item .env.example .env.local
-```
-
-Never put API keys in `VITE_` variables: those are included in the browser
-build. Keep Worker secrets in Wrangler secrets or the ignored `worker/.dev.vars`
-file for local Worker development.
 
 ## Where to edit things
 
@@ -93,8 +81,7 @@ Also optional: `public/og-image.png` (1200×630) for link previews, then uncomme
 1. Push this folder to a GitHub repo.
 2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
 3. Build command `npm run build`, output directory `dist`.
-4. Add the environment variable `VITE_CONTACT_ENDPOINT` (your Worker URL, see below) and redeploy.
-5. **Custom domain**: Pages project → Custom domains → add `uditadhikari.com.np`.
+4. **Custom domain**: Pages project → Custom domains → add `uditadhikari.com.np`.
    Cloudflare will tell you which DNS records to create; make them in your `.com.np` registrar's DNS panel,
    or move the domain's nameservers to Cloudflare if the registrar allows it. (Apex domains usually need
    Cloudflare nameservers; a `www.` subdomain only needs a CNAME.) Until the domain is approved, the free
@@ -102,21 +89,15 @@ Also optional: `public/og-image.png` (1200×630) for link previews, then uncomme
 
 Render is not needed. Its free tier sleeps and the first visit can take ~30 s, which looks bad to recruiters.
 
-## Deploy the contact form (Cloudflare Worker)
+## Contact form (Formspree)
 
-```
-cd worker
-npx wrangler login
-npx wrangler secret put RESEND_API_KEY      # create a free key at resend.com
-npx wrangler deploy                         # prints https://udit-portfolio-contact.<you>.workers.dev
-```
+The React form uses Formspree form ID `mzegkndd` via `@formspree/react`.
+Confirm the form is active and its recipient/notifications are configured in
+the Formspree dashboard. Submissions go directly from the browser to Formspree;
+the Cloudflare Worker in `worker/` is not used by the current contact form.
 
-- Put that URL in `VITE_CONTACT_ENDPOINT` (Pages environment variable, and `.env.local` for local testing).
-- In `worker/wrangler.toml`, make sure `ALLOWED_ORIGINS` contains your real site URL(s).
-- With Resend's default sender `onboarding@resend.dev`, mail can only be delivered to the address you signed
-  up to Resend with. That is fine here since it is your own inbox.
-- Until `VITE_CONTACT_ENDPOINT` is set, the form falls back to opening the visitor's email app.
-- Spam protection: honeypot field, origin allow-list and length limits. If spam appears, add Cloudflare Turnstile.
+The `_gotcha` hidden field is a honeypot. Formspree may require email
+verification or approval before delivering submissions.
 
 ## Notes for Copilot / further work
 
