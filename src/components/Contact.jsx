@@ -43,7 +43,7 @@ export default function Contact() {
   }
 
   const field =
-    'w-full bg-[#cfcfcf] px-5 text-sm text-ink placeholder:text-[#555] focus:bg-accent focus:outline-none transition-colors'
+    'box-border w-full bg-[#cfcfcf] px-5 text-sm text-ink caret-ink placeholder:text-[#555] focus:bg-accent focus:outline-none transition-colors'
 
   const info = [
     {
@@ -108,7 +108,7 @@ export default function Contact() {
               submitForm(event)
               if (event.defaultPrevented) return
               handleSubmit(event)
-            }} className="flex flex-col gap-4">
+            }} className="relative z-20 isolate flex flex-col gap-4">
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               <label className="block">

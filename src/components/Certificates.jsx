@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { Award, BadgeCheck, ExternalLink, FileText, X } from 'lucide-react'
 import { ImageSlot, Reveal, Section, Tag } from './ui'
 import { badges, certificates, gallery } from '../data'
@@ -9,21 +10,42 @@ function Lightbox({ item, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
   }, [onClose])
-  return (
-    <motion.div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4 backdrop-blur-sm"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-    >
-      <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white">
-        <X className="h-5 w-5" />
-      </button>
-      <img src={item.src} alt={item.label} className="max-h-[88vh] max-w-full rounded-xl" onClick={(e) => e.stopPropagation()} />
-    </motion.div>
+  return createPortal(
+    (
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.label}
+        className="fixed inset-0 z-[100] grid place-items-center bg-black/90 p-4 backdrop-blur-md"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close image"
+          className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-3 text-white shadow-lg backdrop-blur-md hover:bg-white/20"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <img
+          src={item.src}
+          alt={item.label}
+          className="relative z-[101] max-h-[88vh] max-w-full object-contain rounded-xl shadow-2xl"
+          onClick={(event) => event.stopPropagation()}
+        />
+      </motion.div>
+    ),
+    document.body,
   )
 }
 
