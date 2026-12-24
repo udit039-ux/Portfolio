@@ -10,6 +10,7 @@ const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
 export default function Contact() {
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [draftUrl, setDraftUrl] = useState('')
 
   const copyEmail = async () => {
     try {
@@ -29,8 +30,9 @@ export default function Contact() {
     if (!ENDPOINT) {
       const body = `${data.message}\n\n— ${data.name} (${data.email})`
       const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}&su=${encodeURIComponent(`Portfolio enquiry from ${data.name}`)}&body=${encodeURIComponent(body)}`
-      window.open(gmailUrl, '_blank', 'noopener,noreferrer')
+      setDraftUrl(gmailUrl)
       setStatus('draft')
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer')
       return
     }
 
@@ -136,7 +138,15 @@ export default function Contact() {
 
             <p role="status" aria-live="polite" className="min-h-5 text-sm">
               {status === 'sent' && <span className="text-mint">Thanks! Your message was sent. I&apos;ll reply by email.</span>}
-              {status === 'draft' && <span className="text-mint">Gmail compose opened with your message ready to send.</span>}
+              {status === 'draft' && (
+                <span className="text-mint">
+                  If Gmail didn&apos;t open,{' '}
+                  <a href={draftUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    open your prefilled draft here
+                  </a>
+                  .
+                </span>
+              )}
               {status === 'error' && <span className="text-rose">Couldn&apos;t send that. Please email me directly at {site.email}.</span>}
             </p>
           </form>

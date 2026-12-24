@@ -78,35 +78,30 @@ export function Services() {
     >
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
         {tiles.map((s, i) => {
-          const Tag = s.href ? 'a' : 'div'
+          const Tag = s.href ? 'a' : 'button'
           const active = activeTile === i
           return (
             <Reveal key={s.title} delay={i * 0.06}>
               <Tag
+                type={s.href ? undefined : 'button'}
                 href={s.href}
-                tabIndex={s.href ? undefined : 0}
-                role={s.href ? undefined : 'button'}
                 aria-expanded={s.href ? undefined : active}
                 onClick={s.href ? undefined : () => setActiveTile(active ? null : i)}
-                onKeyDown={s.href ? undefined : (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    setActiveTile(active ? null : i)
-                  }
-                }}
-                className={`group relative flex aspect-[5/3] flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 ${tileColors[i]} ${tileText[i]}`}
+                className={`group relative flex flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center transition-all duration-300 hover:-translate-y-1 ${
+                  active ? 'aspect-auto min-h-40 py-6 sm:aspect-[5/3] sm:min-h-0 sm:py-4' : 'aspect-[5/3]'
+                } ${tileColors[i]} ${tileText[i]}`}
               >
                 <h3 className={`text-xs font-extrabold uppercase tracking-[0.15em] transition-transform duration-300 sm:text-sm ${
                   active
                     ? '-translate-y-3'
-                    : '[@media(hover:hover)]:group-hover:-translate-y-3 [@media(hover:hover)]:group-focus-visible:-translate-y-3'
+                    : '[@media(hover:hover)]:group-hover:-translate-y-3'
                 }`}>
                   {s.title}
                 </h3>
                 <p className={`mt-1 text-pretty text-xs leading-relaxed transition-all duration-300 ${
                   active
-                    ? 'max-h-24 opacity-100'
-                    : 'max-h-0 opacity-0 [@media(hover:hover)]:group-hover:max-h-24 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:max-h-24 [@media(hover:hover)]:group-focus-visible:opacity-100'
+                    ? 'max-h-40 opacity-100'
+                    : 'max-h-0 opacity-0 [@media(hover:hover)]:group-hover:max-h-40 [@media(hover:hover)]:group-hover:opacity-100'
                 }`}>
                   {s.text}
                 </p>

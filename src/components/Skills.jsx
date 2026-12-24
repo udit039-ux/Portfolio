@@ -11,7 +11,7 @@ export default function Skills() {
       id="skills"
       eyebrow="03 / Skills"
       title="Tools I work with"
-      intro="Skills and tools I know and have applied in projects so far."
+      intro="Skills and tools I'm familiar with, including those I've used in projects so far."
     >
       <Reveal>
         <div className="flex flex-wrap items-center justify-between gap-4">
