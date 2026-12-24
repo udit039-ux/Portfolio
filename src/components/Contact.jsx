@@ -10,6 +10,28 @@ export default function Contact() {
   const [copied, setCopied] = useState(false)
   const [state, handleSubmit] = useForm(FORMSPREE_ID)
 
+  const submitForm = (event) => {
+    const form = event.currentTarget
+    const email = form.elements.namedItem('email')
+    const name = form.elements.namedItem('name')
+    const message = form.elements.namedItem('message')
+    const emailValue = email.value.trim()
+    const nameValue = name.value.trim()
+    const messageValue = message.value.trim()
+
+    email.setCustomValidity(
+      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailValue)
+        ? ''
+        : 'Enter a valid email address, such as name@example.com.',
+    )
+    name.setCustomValidity(nameValue.length >= 2 ? '' : 'Enter your name.')
+    message.setCustomValidity(messageValue.length >= 1 ? '' : 'Enter a message.')
+
+    if (!form.reportValidity()) {
+      event.preventDefault()
+    }
+  }
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(site.email)
@@ -82,17 +104,38 @@ export default function Contact() {
               .
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={(event) => {
+              submitForm(event)
+              if (event.defaultPrevented) return
+              handleSubmit(event)
+            }} className="flex flex-col gap-4">
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               <label className="block">
                 <span className="sr-only">Email</span>
-                <input name="email" type="email" required maxLength={200} className={`${field} h-10 rounded-full`} placeholder="Email" autoComplete="email" />
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={200}
+                  className={`${field} h-10 rounded-full`}
+                  placeholder="Email"
+                  autoComplete="email"
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
+                />
                 <ValidationError field="email" errors={state.errors} className="mt-1 block text-sm text-rose" />
               </label>
               <label className="block">
                 <span className="sr-only">Name</span>
-                <input name="name" required maxLength={100} className={`${field} h-10 rounded-full`} placeholder="Name" autoComplete="name" />
+                <input
+                  name="name"
+                  required
+                  maxLength={100}
+                  className={`${field} h-10 rounded-full`}
+                  placeholder="Name"
+                  autoComplete="name"
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
+                />
                 <ValidationError field="name" errors={state.errors} className="mt-1 block text-sm text-rose" />
               </label>
               <label className="block">
@@ -104,6 +147,7 @@ export default function Contact() {
                   maxLength={4000}
                   className={`${field} resize-none rounded-2xl py-4`}
                   placeholder="Message: what you need, timeline and budget if you have one"
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
                 />
                 <ValidationError field="message" errors={state.errors} className="mt-1 block text-sm text-rose" />
               </label>
