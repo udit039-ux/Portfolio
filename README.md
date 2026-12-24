@@ -92,9 +92,12 @@ Render is not needed. Its free tier sleeps and the first visit can take ~30 s, w
 ## Contact form (Formspree)
 
 The React form uses Formspree form ID `mzegkndd` via `@formspree/react`.
-Confirm the form is active and its recipient/notifications are configured in
-the Formspree dashboard. Submissions go directly from the browser to Formspree;
-the Cloudflare Worker in `worker/` is not used by the current contact form.
+Submissions go directly from the browser to Formspree; the Cloudflare Worker
+in `worker/` is not used by the current contact form. The success message means
+Formspree accepted the submission, not that its notification email reached the
+inbox. In the Formspree dashboard, confirm the submission appears, notifications
+are enabled for `uditadhikari333@gmail.com`, and that recipient verification is
+complete. Check Spam/Promotions if notifications still do not arrive.
 
 The `_gotcha` hidden field is a honeypot. Formspree may require email
 verification or approval before delivering submissions.

@@ -75,7 +75,11 @@ export default function Contact() {
         <Reveal delay={0.1}>
           {state.succeeded ? (
             <p role="status" aria-live="polite" className="text-sm text-mint">
-              Thanks! Your message was sent. I&apos;ll reply by email.
+              Thanks! Your message was submitted. If you don&apos;t hear from me, email me directly at{' '}
+              <a href={`mailto:${site.email}`} className="underline underline-offset-4">
+                {site.email}
+              </a>
+              .
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
